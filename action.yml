@@ -34,7 +34,7 @@ runs:
       uses: actions/cache@v4
       with:
         path: godot
-        key: "godot-${{input.GODOT_VERSION}}-${{input.GODOT_FLAVOR}}"
+        key: "godot-${{ input.godot-version }}-${{ input.godot-flavor }}"
   
     - name: Install Godot
       if: steps.cache-godot.outputs.cache-hit != 'true'
@@ -48,8 +48,8 @@ runs:
       id: cache-templates
       uses: actions/cache@v4
       with:
-        path: "~/Library/Application Support/Godot/export_templates/${{input.GODOT_VERSION}}.${{input.GODOT_FLAVOR}}"
-        key: "godot-templates-${{input.GODOT_VERSION}}-${{input.GODOT_FLAVOR}}"
+        path: "~/Library/Application Support/Godot/export_templates/${{ input.godot-version }}.${{ input.godot-flavor }}"
+        key: "godot-templates-${{ input.godot-version }}-${{ input.godot-flavor }}"
 
     - name: Download Export Templates
       if: steps.cache-templates.outputs.cache-hit != 'true'
@@ -81,5 +81,5 @@ runs:
     - name: Upload IPA Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: ${{input.EXPORT_NAME}}.ipa
-        path: "build/${{input.EXPORT_NAME}}.ipa"
+        name: ${{ input.export-name }}.ipa
+        path: "build/${{ input.export-name }}.ipa"
