@@ -39,7 +39,7 @@ runs:
     - name: Install Godot
       if: steps.cache-godot.outputs.cache-hit != 'true'
       run: |
-        curl -L "https://downloads.godotengine.org/?version=$input.GODOT_VERSION&flavor=$input.GODOT_FLAVOR&slug=macos.universal.zip&platform=macos.universal" -o godot.zip
+        curl -L "https://downloads.godotengine.org/?version=${{ input.godot-version }}&flavor=${{ input.godot-flavor }}&slug=macos.universal.zip&platform=macos.universal" -o godot.zip
         unzip godot.zip -d godot
         chmod +x godot/Godot.app/Contents/MacOS/Godot
       id: godot
@@ -54,8 +54,8 @@ runs:
     - name: Download Export Templates
       if: steps.cache-templates.outputs.cache-hit != 'true'
       run: |
-        curl -L "https://downloads.godotengine.org/?version=$input.GODOT_VERSION&flavor=$input.GODOT_FLAVOR&slug=export_templates.tpz&platform=templates" -o templates.tpz
-        TEMPLATE_DIR="$HOME/Library/Application Support/Godot/export_templates/$input.GODOT_VERSION.$input.GODOT_FLAVOR"
+        curl -L "https://downloads.godotengine.org/?version=${{ input.godot-version }}&flavor=${{ input.godot-flavor }}&slug=export_templates.tpz&platform=templates" -o templates.tpz
+        TEMPLATE_DIR="$HOME/Library/Application Support/Godot/export_templates/${{ input.godot-version }}.${{ input.godot-flavor }}"
         mkdir -p "$TEMPLATE_DIR"
         
         tar -xf templates.tpz -C "$TEMPLATE_DIR" --strip-components 1
@@ -63,20 +63,20 @@ runs:
     - name: Export Godot Project for iOS
       run: |
         mkdir -p build
-        ./godot/Godot.app/Contents/MacOS/Godot --headless --export-$CONFIGURATION "iOS" "build/$input.EXPORT_NAME"
+        ./godot/Godot.app/Contents/MacOS/Godot --headless --export-${{ input.configuration }} "iOS" "build/${{ input.export-name }}"
       continue-on-error: true
       
     - name: Build Xcode Project (Unsigned)
       run: |
         cd build
-        xcodebuild -project "$input.EXPORT_NAME.xcodeproj" -scheme "$input.EXPORT_NAME" -sdk iphoneos -configuration $CONFIGURATION -destination generic/platform=iOS archive -archivePath "$input.EXPORT_NAME.xcarchive" CODE_SIGNING_ALLOWED=NO
+        xcodebuild -project "${{ input.export-name }}.xcodeproj" -scheme "${{ input.export-name }}" -sdk iphoneos -configuration ${{ input.configuration }} -destination generic/platform=iOS archive -archivePath "${{ input.export-name }}.xcarchive" CODE_SIGNING_ALLOWED=NO
     
     - name: Package Unsigned IPA
       run: |
-        cd "build/$input.EXPORT_NAME.xcarchive/Products/Applications"
+        cd "build/${{ input.export-name }}.xcarchive/Products/Applications"
         mkdir -p Payload
         mv *.app Payload/
-        zip -r "../../../$input.EXPORT_NAME.ipa" Payload
+        zip -r "../../../${{ input.export-name }}.ipa" Payload
 
     - name: Upload IPA Artifact
       uses: actions/upload-artifact@v4
