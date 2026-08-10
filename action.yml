@@ -34,12 +34,12 @@ runs:
       uses: actions/cache@v4
       with:
         path: godot
-        key: "godot-${{ input.godot-version }}-${{ input.godot-flavor }}"
+        key: "godot-${{ inputs.godot-version }}-${{ inputs.godot-flavor }}"
   
     - name: Install Godot
       if: steps.cache-godot.outputs.cache-hit != 'true'
       run: |
-        curl -L "https://downloads.godotengine.org/?version=${{ input.godot-version }}&flavor=${{ input.godot-flavor }}&slug=macos.universal.zip&platform=macos.universal" -o godot.zip
+        curl -L "https://downloads.godotengine.org/?version=${{ inputs.godot-version }}&flavor=${{ inputs.godot-flavor }}&slug=macos.universal.zip&platform=macos.universal" -o godot.zip
         unzip godot.zip -d godot
         chmod +x godot/Godot.app/Contents/MacOS/Godot
       id: godot
@@ -48,14 +48,14 @@ runs:
       id: cache-templates
       uses: actions/cache@v4
       with:
-        path: "~/Library/Application Support/Godot/export_templates/${{ input.godot-version }}.${{ input.godot-flavor }}"
-        key: "godot-templates-${{ input.godot-version }}-${{ input.godot-flavor }}"
+        path: "~/Library/Application Support/Godot/export_templates/${{ inputs.godot-version }}.${{ inputs.godot-flavor }}"
+        key: "godot-templates-${{ inputs.godot-version }}-${{ inputs.godot-flavor }}"
 
     - name: Download Export Templates
       if: steps.cache-templates.outputs.cache-hit != 'true'
       run: |
-        curl -L "https://downloads.godotengine.org/?version=${{ input.godot-version }}&flavor=${{ input.godot-flavor }}&slug=export_templates.tpz&platform=templates" -o templates.tpz
-        TEMPLATE_DIR="$HOME/Library/Application Support/Godot/export_templates/${{ input.godot-version }}.${{ input.godot-flavor }}"
+        curl -L "https://downloads.godotengine.org/?version=${{ inputs.godot-version }}&flavor=${{ inputs.godot-flavor }}&slug=export_templates.tpz&platform=templates" -o templates.tpz
+        TEMPLATE_DIR="$HOME/Library/Application Support/Godot/export_templates/${{ inputs.godot-version }}.${{ inputs.godot-flavor }}"
         mkdir -p "$TEMPLATE_DIR"
         
         tar -xf templates.tpz -C "$TEMPLATE_DIR" --strip-components 1
@@ -63,23 +63,23 @@ runs:
     - name: Export Godot Project for iOS
       run: |
         mkdir -p build
-        ./godot/Godot.app/Contents/MacOS/Godot --headless --export-${{ input.configuration }} "iOS" "build/${{ input.export-name }}"
+        ./godot/Godot.app/Contents/MacOS/Godot --headless --export-${{ inputs.configuration }} "iOS" "build/${{ inputs.export-name }}"
       continue-on-error: true
       
     - name: Build Xcode Project (Unsigned)
       run: |
         cd build
-        xcodebuild -project "${{ input.export-name }}.xcodeproj" -scheme "${{ input.export-name }}" -sdk iphoneos -configuration ${{ input.configuration }} -destination generic/platform=iOS archive -archivePath "${{ input.export-name }}.xcarchive" CODE_SIGNING_ALLOWED=NO
+        xcodebuild -project "${{ inputs.export-name }}.xcodeproj" -scheme "${{ inputs.export-name }}" -sdk iphoneos -configuration ${{ inputs.configuration }} -destination generic/platform=iOS archive -archivePath "${{ inputs.export-name }}.xcarchive" CODE_SIGNING_ALLOWED=NO
     
     - name: Package Unsigned IPA
       run: |
-        cd "build/${{ input.export-name }}.xcarchive/Products/Applications"
+        cd "build/${{ inputs.export-name }}.xcarchive/Products/Applications"
         mkdir -p Payload
         mv *.app Payload/
-        zip -r "../../../${{ input.export-name }}.ipa" Payload
+        zip -r "../../../${{ inputs.export-name }}.ipa" Payload
 
     - name: Upload IPA Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: ${{ input.export-name }}.ipa
-        path: "build/${{ input.export-name }}.ipa"
+        name: ${{ inputs.export-name }}.ipa
+        path: "build/${{ inputs.export-name }}.ipa"
