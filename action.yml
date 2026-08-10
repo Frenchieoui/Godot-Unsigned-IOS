@@ -1,16 +1,29 @@
-name: 'Godot-Unsigned-IOS'
-description: 'a workflow that automates the process of creating an unsigned ipa for godot'
-author: 'gamekiller2048'
-
+name: "Godot-Unsigned-IOS"
+description: "An action that builds an unsigned IPA for godot."
+author: "gamekiller2048"
+inputs:
+  godot-version: 
+    description: "The version of Godot downloaded."
+    required: false
+    default: "4.7.1"
+  godot-flavor: 
+    description: "The flavor of Godot downloaded."
+    required: false
+    default: "stable"
+  export-name:
+    description: "The name of the Xcode project and generated IPA."
+    required: false
+    default: "my-ios-project"
+  configuration:
+    description: "The configuration of both the godot export and xcode build."
+    required: false
+    type: choice
+    default: "release"
+    options:
+      - debug
+      - release
 runs:
   using: 'composite'
-  steps:
-
-  env:
-    GODOT_VERSION: "4.6.2"
-    GODOT_FLAVOR: "stable"
-    EXPORT_NAME: "my ios project"
-    CONFIGURATION: "debug" # release | debug
 
   steps:
     - name: Checkout Code
@@ -21,12 +34,12 @@ runs:
       uses: actions/cache@v4
       with:
         path: godot
-        key: "godot-${{env.GODOT_VERSION}}-${{env.GODOT_FLAVOR}}"
+        key: "godot-${{input.GODOT_VERSION}}-${{input.GODOT_FLAVOR}}"
   
     - name: Install Godot
       if: steps.cache-godot.outputs.cache-hit != 'true'
       run: |
-        curl -L "https://downloads.godotengine.org/?version=${GODOT_VERSION}&flavor=${GODOT_FLAVOR}&slug=macos.universal.zip&platform=macos.universal" -o godot.zip
+        curl -L "https://downloads.godotengine.org/?version=$input.GODOT_VERSION&flavor=$input.GODOT_FLAVOR&slug=macos.universal.zip&platform=macos.universal" -o godot.zip
         unzip godot.zip -d godot
         chmod +x godot/Godot.app/Contents/MacOS/Godot
       id: godot
@@ -35,14 +48,14 @@ runs:
       id: cache-templates
       uses: actions/cache@v4
       with:
-        path: "~/Library/Application Support/Godot/export_templates/${{env.GODOT_VERSION}}.${{env.GODOT_FLAVOR}}"
-        key: "godot-templates-${{env.GODOT_VERSION}}-${{env.GODOT_FLAVOR}}"
+        path: "~/Library/Application Support/Godot/export_templates/${{input.GODOT_VERSION}}.${{input.GODOT_FLAVOR}}"
+        key: "godot-templates-${{input.GODOT_VERSION}}-${{input.GODOT_FLAVOR}}"
 
     - name: Download Export Templates
       if: steps.cache-templates.outputs.cache-hit != 'true'
       run: |
-        curl -L "https://downloads.godotengine.org/?version=$GODOT_VERSION&flavor=$GODOT_FLAVOR&slug=export_templates.tpz&platform=templates" -o templates.tpz
-        TEMPLATE_DIR="$HOME/Library/Application Support/Godot/export_templates/$GODOT_VERSION.$GODOT_FLAVOR"
+        curl -L "https://downloads.godotengine.org/?version=$input.GODOT_VERSION&flavor=$input.GODOT_FLAVOR&slug=export_templates.tpz&platform=templates" -o templates.tpz
+        TEMPLATE_DIR="$HOME/Library/Application Support/Godot/export_templates/$input.GODOT_VERSION.$input.GODOT_FLAVOR"
         mkdir -p "$TEMPLATE_DIR"
         
         tar -xf templates.tpz -C "$TEMPLATE_DIR" --strip-components 1
@@ -50,23 +63,23 @@ runs:
     - name: Export Godot Project for iOS
       run: |
         mkdir -p build
-        ./godot/Godot.app/Contents/MacOS/Godot --headless --export-$CONFIGURATION "iOS" "build/$EXPORT_NAME"
+        ./godot/Godot.app/Contents/MacOS/Godot --headless --export-$CONFIGURATION "iOS" "build/$input.EXPORT_NAME"
       continue-on-error: true
       
     - name: Build Xcode Project (Unsigned)
       run: |
         cd build
-        xcodebuild -project "$EXPORT_NAME.xcodeproj" -scheme "$EXPORT_NAME" -sdk iphoneos -configuration $CONFIGURATION -destination generic/platform=iOS archive -archivePath "$EXPORT_NAME.xcarchive" CODE_SIGNING_ALLOWED=NO
+        xcodebuild -project "$input.EXPORT_NAME.xcodeproj" -scheme "$input.EXPORT_NAME" -sdk iphoneos -configuration $CONFIGURATION -destination generic/platform=iOS archive -archivePath "$input.EXPORT_NAME.xcarchive" CODE_SIGNING_ALLOWED=NO
     
     - name: Package Unsigned IPA
       run: |
-        cd "build/$EXPORT_NAME.xcarchive/Products/Applications"
+        cd "build/$input.EXPORT_NAME.xcarchive/Products/Applications"
         mkdir -p Payload
         mv *.app Payload/
-        zip -r "../../../$EXPORT_NAME.ipa" Payload
+        zip -r "../../../$input.EXPORT_NAME.ipa" Payload
 
     - name: Upload IPA Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: ${{env.EXPORT_NAME}}.ipa
-        path: "build/${{env.EXPORT_NAME}}.ipa"
+        name: ${{input.EXPORT_NAME}}.ipa
+        path: "build/${{input.EXPORT_NAME}}.ipa"
