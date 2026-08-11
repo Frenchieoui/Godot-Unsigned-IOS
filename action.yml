@@ -1,5 +1,5 @@
 name: "Godot-Unsigned-IOS"
-description: "An action that builds an unsigned IPA for godot."
+description: "A Github Action that builds an unsigned IPA for godot."
 author: "gamekiller2048"
 inputs:
   godot-version: 
