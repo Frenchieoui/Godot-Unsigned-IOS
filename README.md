@@ -22,7 +22,7 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - uses: gamekiller2048/Godot-Unsigned-IOS@v1
+      - uses: gamekiller2048/Godot-Unsigned-IOS@v2
         # with:
           # godot-version: ""
           # godot-flavor: ""
