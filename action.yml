@@ -15,13 +15,9 @@ inputs:
     required: false
     default: "my-ios-project"
   configuration:
-    description: "The configuration of both the godot export and xcode build."
+    description: "The configuration of both the godot export and xcode build. Can be release|debug."
     required: false
-    type: choice
     default: "release"
-    options:
-      - debug
-      - release
 runs:
   using: 'composite'
 
@@ -38,6 +34,7 @@ runs:
   
     - name: Install Godot
       if: steps.cache-godot.outputs.cache-hit != 'true'
+      shell: bash
       run: |
         curl -L "https://downloads.godotengine.org/?version=${{ inputs.godot-version }}&flavor=${{ inputs.godot-flavor }}&slug=macos.universal.zip&platform=macos.universal" -o godot.zip
         unzip godot.zip -d godot
@@ -53,6 +50,7 @@ runs:
 
     - name: Download Export Templates
       if: steps.cache-templates.outputs.cache-hit != 'true'
+      shell: bash
       run: |
         curl -L "https://downloads.godotengine.org/?version=${{ inputs.godot-version }}&flavor=${{ inputs.godot-flavor }}&slug=export_templates.tpz&platform=templates" -o templates.tpz
         TEMPLATE_DIR="$HOME/Library/Application Support/Godot/export_templates/${{ inputs.godot-version }}.${{ inputs.godot-flavor }}"
@@ -61,17 +59,20 @@ runs:
         tar -xf templates.tpz -C "$TEMPLATE_DIR" --strip-components 1
 
     - name: Export Godot Project for iOS
+      shell: bash
       run: |
         mkdir -p build
         ./godot/Godot.app/Contents/MacOS/Godot --headless --export-${{ inputs.configuration }} "iOS" "build/${{ inputs.export-name }}"
       continue-on-error: true
       
     - name: Build Xcode Project (Unsigned)
+      shell: bash
       run: |
         cd build
         xcodebuild -project "${{ inputs.export-name }}.xcodeproj" -scheme "${{ inputs.export-name }}" -sdk iphoneos -configuration ${{ inputs.configuration }} -destination generic/platform=iOS archive -archivePath "${{ inputs.export-name }}.xcarchive" CODE_SIGNING_ALLOWED=NO
     
     - name: Package Unsigned IPA
+      shell: bash
       run: |
         cd "build/${{ inputs.export-name }}.xcarchive/Products/Applications"
         mkdir -p Payload
