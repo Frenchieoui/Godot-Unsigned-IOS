@@ -18,6 +18,11 @@ inputs:
     description: "The configuration of both the godot export and xcode build. Can be release|debug."
     required: false
     default: "release"
+  
+branding:
+  icon: 'terminal'
+  color: 'blue'
+
 runs:
   using: 'composite'
 
