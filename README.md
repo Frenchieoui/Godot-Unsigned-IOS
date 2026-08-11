@@ -12,8 +12,7 @@
 1) Push your project, make sure your godot project is in the root dir (there should be export_presets.cfg).
 2) Example usage:
 ```yml
-on:
-  push:
+on: push
 
 jobs:
   build-ios:
