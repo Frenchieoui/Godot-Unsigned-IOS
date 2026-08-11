@@ -10,7 +10,7 @@
 
 ## 3. Setup and run action
 1) Push your project, make sure your godot project is in the root dir (there should be export_presets.cfg).
-2) Example usage:
+2) Example usage [see here](https://github.com/gamekiller2048/Godot-Unsigned-IPA):
 ```yml
 on: push
 
