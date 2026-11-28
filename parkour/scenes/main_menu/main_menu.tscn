@@ -1,0 +1,163 @@
+[gd_scene format=3 uid="uid://btc2rll2fjis1"]
+
+[ext_resource type="Texture2D" uid="uid://6qeua25ynfev" path="res://skyboxes/sky_19_cubemap_2k/panorama_image.png" id="1_ob46e"]
+[ext_resource type="Theme" uid="uid://3b6jfloh1m1l" path="res://black_and_white_theme/black_and_white.tres" id="2_uqeha"]
+[ext_resource type="Script" uid="uid://cvrupyb7mok25" path="res://scenes/main_menu/main_menu.gd" id="3_ob46e"]
+
+[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_ekxnf"]
+panorama = ExtResource("1_ob46e")
+energy_multiplier = 2.28
+
+[sub_resource type="Sky" id="Sky_t8t3k"]
+sky_material = SubResource("PanoramaSkyMaterial_ekxnf")
+
+[sub_resource type="Environment" id="Environment_bqqt6"]
+background_mode = 2
+sky = SubResource("Sky_t8t3k")
+ssao_intensity = 5.94
+glow_enabled = true
+glow_intensity = 2.45
+glow_bloom = 0.03
+glow_hdr_threshold = 1.8
+
+[node name="MainMenu" type="CanvasLayer" unique_id=1461744191]
+
+[node name="Root3D" type="Node3D" parent="." unique_id=576417009]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Root3D" unique_id=776434179]
+environment = SubResource("Environment_bqqt6")
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="Root3D" unique_id=1088030313]
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="SubViewport" type="SubViewport" parent="Root3D/SubViewportContainer" unique_id=1568988215]
+handle_input_locally = false
+size = Vector2i(1920, 1080)
+render_target_update_mode = 4
+
+[node name="Camera3D" type="Camera3D" parent="Root3D/SubViewportContainer/SubViewport" unique_id=1370748385]
+
+[node name="HostAndJoin" type="VBoxContainer" parent="Root3D" unique_id=1473406200]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_uqeha")
+script = ExtResource("3_ob46e")
+
+[node name="HostNavButton" type="Button" parent="Root3D/HostAndJoin" unique_id=1712204260]
+custom_minimum_size = Vector2(250, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Host"
+
+[node name="JoinNavButton" type="Button" parent="Root3D/HostAndJoin" unique_id=2072784115]
+custom_minimum_size = Vector2(250, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Join"
+
+[node name="Host" type="VBoxContainer" parent="Root3D" unique_id=375194281]
+visible = false
+custom_minimum_size = Vector2(250, 0)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_uqeha")
+
+[node name="BackNavButton" type="Button" parent="Root3D/Host" unique_id=1715686301]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(1, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0.2154918, 2.45166e-07, 4.813075e-08, 1)
+theme_override_colors/font_hover_color = Color(1, 0, 0, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.22225624, 1.5492085e-07, 5.4147094e-08, 1)
+text = "Back"
+
+[node name="Input" type="LineEdit" parent="Root3D/Host" unique_id=599713914]
+layout_mode = 2
+text = "42069"
+placeholder_text = "Port"
+alignment = 1
+
+[node name="HostButton" type="Button" parent="Root3D/Host" unique_id=1517708954]
+custom_minimum_size = Vector2(250, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Host"
+
+[node name="Panel" type="Panel" parent="Root3D/Host" unique_id=1692757159]
+custom_minimum_size = Vector2(250, 47.04)
+custom_maximum_size = Vector2(250, -1)
+propagate_maximum_size = true
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Root3D/Host/Panel" unique_id=1472025494]
+custom_maximum_size = Vector2(250, -1)
+layout_mode = 0
+offset_right = 250.0
+offset_bottom = 45.0
+text = "btw you should use playit.gg if ur gonna host lmao"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Join" type="VBoxContainer" parent="Root3D" unique_id=1441504649]
+visible = false
+custom_minimum_size = Vector2(250, 0)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_uqeha")
+
+[node name="BackNavButton" type="Button" parent="Root3D/Join" unique_id=382728270]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(1, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0.2154918, 2.45166e-07, 4.813075e-08, 1)
+theme_override_colors/font_hover_color = Color(1, 0, 0, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.22225624, 1.5492085e-07, 5.4147094e-08, 1)
+text = "Back"
+
+[node name="Input" type="LineEdit" parent="Root3D/Join" unique_id=880796945]
+layout_mode = 2
+text = "wap-punish.tun.ply.gg:9132"
+placeholder_text = "Addres:Port"
+alignment = 1
+
+[node name="JoinButton" type="Button" parent="Root3D/Join" unique_id=608647963]
+custom_minimum_size = Vector2(250, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Join"
+
+[connection signal="pressed" from="Root3D/HostAndJoin/HostNavButton" to="Root3D/HostAndJoin" method="_on_host_nav_button_pressed"]
+[connection signal="pressed" from="Root3D/HostAndJoin/JoinNavButton" to="Root3D/HostAndJoin" method="_on_join_nav_button_pressed"]
+[connection signal="pressed" from="Root3D/Host/BackNavButton" to="Root3D/HostAndJoin" method="_on_back_nav_button_pressed"]
+[connection signal="pressed" from="Root3D/Host/HostButton" to="Root3D/HostAndJoin" method="_on_host_button_pressed"]
+[connection signal="pressed" from="Root3D/Join/BackNavButton" to="Root3D/HostAndJoin" method="_on_back_nav_button_pressed"]
+[connection signal="pressed" from="Root3D/Join/JoinButton" to="Root3D/HostAndJoin" method="_on_join_button_pressed"]

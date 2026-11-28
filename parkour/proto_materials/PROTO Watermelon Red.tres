@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bqp860i2s5tds"]
+
+[ext_resource type="Texture2D" uid="uid://buaaujrrfikf3" path="res://proto_materials/protext4.png" id="1_pfkyp"]
+
+[resource]
+albedo_texture = ExtResource("1_pfkyp")
+roughness = 0.96
+uv1_triplanar = true

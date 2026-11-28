@@ -1,0 +1,107 @@
+[gd_scene format=3 uid="uid://duem7l53rpu5t"]
+
+[ext_resource type="PackedScene" uid="uid://dasabj0i5wtrx" path="res://systems/character_controller/character.tscn" id="1_5vxgy"]
+[ext_resource type="Script" uid="uid://ollv07qmf6hf" path="res://systems/game/base_game.gd" id="1_bsfys"]
+[ext_resource type="Material" uid="uid://1r3xuv5b3qyl" path="res://proto_materials/PROTO Blaaaaaaack.tres" id="3_c2owf"]
+[ext_resource type="Texture2D" uid="uid://6qeua25ynfev" path="res://skyboxes/sky_19_cubemap_2k/panorama_image.png" id="3_olasg"]
+[ext_resource type="Material" uid="uid://bqp860i2s5tds" path="res://proto_materials/PROTO Watermelon Red.tres" id="4_c2owf"]
+[ext_resource type="Material" uid="uid://df60v6h6jt34c" path="res://proto_materials/PROTO Trendy Cyan.tres" id="5_bsfys"]
+
+[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_xi772"]
+panorama = ExtResource("3_olasg")
+energy_multiplier = 2.28
+
+[sub_resource type="Sky" id="Sky_t8t3k"]
+sky_material = SubResource("PanoramaSkyMaterial_xi772")
+
+[sub_resource type="Environment" id="Environment_csmlv"]
+background_mode = 2
+sky = SubResource("Sky_t8t3k")
+ssao_intensity = 5.94
+glow_enabled = true
+glow_intensity = 2.45
+glow_bloom = 0.03
+glow_hdr_threshold = 1.8
+
+[node name="Test" type="Node3D" unique_id=422098080 node_paths=PackedStringArray("player_spawner", "player_container", "player_spawn_points")]
+script = ExtResource("1_bsfys")
+player_scene = ExtResource("1_5vxgy")
+player_spawner = NodePath("PlayerSpawner")
+player_container = NodePath("Players")
+player_spawn_points = NodePath("PlayerSpawnPoints")
+
+[node name="PlayerSpawnPoints" type="Node3D" parent="." unique_id=252792508]
+
+[node name="Spawn1" type="Marker3D" parent="PlayerSpawnPoints" unique_id=1771394848]
+
+[node name="Spawn2" type="Marker3D" parent="PlayerSpawnPoints" unique_id=1373121327]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, 0)
+
+[node name="Spawn3" type="Marker3D" parent="PlayerSpawnPoints" unique_id=1288720865]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, 0)
+
+[node name="Spawn4" type="Marker3D" parent="PlayerSpawnPoints" unique_id=12671260]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
+
+[node name="PlayerSpawner" type="MultiplayerSpawner" parent="." unique_id=1567553705]
+spawn_path = NodePath("../Players")
+
+[node name="Players" type="Node3D" parent="." unique_id=1794245847]
+transform = Transform3D(0.99999994, -1.4901161e-08, -2.0489097e-08, -1.4901161e-08, 0.99999994, 0, 9.313226e-09, 0, 0.99999994, 0, 0, 0)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=140660487]
+environment = SubResource("Environment_csmlv")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=727714318]
+transform = Transform3D(0.68275744, -0.7086407, 0.17796253, 0, 0.24356902, 0.9698836, -0.7306451, -0.6621952, 0.16629857, 0, 2.8428507, 0)
+shadow_enabled = true
+
+[node name="Map" type="Node3D" parent="." unique_id=1133120405]
+
+[node name="Floor" type="CSGBox3D" parent="Map" unique_id=1395991647]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+use_collision = true
+collision_mask = 3
+size = Vector3(100, 1, 100)
+material = ExtResource("3_c2owf")
+
+[node name="CSGCombiner3D" type="CSGCombiner3D" parent="Map" unique_id=1871209749]
+use_collision = true
+collision_mask = 3
+
+[node name="Wall" type="CSGBox3D" parent="Map/CSGCombiner3D" unique_id=975659827]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+use_collision = true
+size = Vector3(10, 3.5, 10)
+material = ExtResource("4_c2owf")
+
+[node name="Inside" type="CSGBox3D" parent="Map/CSGCombiner3D" unique_id=1895204029]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+operation = 2
+use_collision = true
+size = Vector3(9, 3, 9)
+material = ExtResource("4_c2owf")
+
+[node name="Doorway" type="CSGBox3D" parent="Map/CSGCombiner3D" unique_id=284644341]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+operation = 2
+use_collision = true
+size = Vector3(11, 2.5, 2)
+material = ExtResource("4_c2owf")
+
+[node name="Ventway" type="CSGBox3D" parent="Map/CSGCombiner3D" unique_id=1514405955]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0.5, 1.4901161e-08)
+operation = 2
+use_collision = true
+size = Vector3(11, 1, 1)
+material = ExtResource("4_c2owf")
+
+[node name="Ramp" type="CSGPolygon3D" parent="Map/CSGCombiner3D" unique_id=2028109789]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 6, 0, -1)
+polygon = PackedVector2Array(0, 0, 4, 1.75, 4, 0)
+material = ExtResource("5_bsfys")
+
+[node name="Ramp2" type="CSGPolygon3D" parent="Map/CSGCombiner3D" unique_id=218467628]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6, 1.75, -6)
+polygon = PackedVector2Array(1, 0, 4, 1.75, 5, 1.75, 5, -1.75, 0, -1.75, 0, 0)
+material = ExtResource("5_bsfys")
